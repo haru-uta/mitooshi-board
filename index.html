@@ -11,7 +11,7 @@
   <style>
     :root {
       --ink: #203d36;
-      --muted: #607a70;
+      --muted: #536d64;
       --paper: #f7f3eb;
       --surface: #fffdf9;
       --line: #dce8df;
@@ -78,11 +78,15 @@
     .flow-list { list-style: none; min-width: 0; padding: 0 0 10px; margin: 0; display: flex; gap: 14px; overflow-x: auto; align-items: flex-start; scrollbar-color: #b6d7bd transparent; }
     .flow-list:empty::after { content: "下のカードをえらぶと、ここにならびます"; color: var(--muted); font-size: 20px; min-height: 230px; display: grid; place-items: center; min-width: 100%; text-align: center; }
     .flow-item { min-width: 180px; max-width: 195px; flex: 1 0 180px; position: relative; }
-    .flow-card { width: 100%; min-height: 0; aspect-ratio: .88; border: 3px solid transparent; border-radius: 23px; background: var(--card-bg, var(--green-soft)); padding: 15px 13px 14px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform .18s ease, opacity .2s ease, box-shadow .18s ease; }
+    .flow-card { width: 100%; min-height: 0; aspect-ratio: .88; border: 3px solid transparent; border-radius: 23px; background: var(--card-bg, var(--green-soft)); padding: 15px 13px 14px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative; transition: transform .18s ease, opacity .2s ease, box-shadow .18s ease; }
     .flow-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(67,87,66,.1); }
-    .flow-card.is-current { border-color: var(--green-deep); box-shadow: 0 0 0 5px rgba(57,120,94,.13); }
+    .flow-card.is-current { border: 4px solid var(--green-deep); box-shadow: 0 0 0 5px rgba(57,120,94,.16); transform: scale(1.06); z-index: 1; }
+    .flow-card.is-current:hover { transform: scale(1.06) translateY(-3px); }
+    .flow-card.is-next { border: 3px dashed var(--green); box-shadow: 0 0 0 2px rgba(140,199,161,.2); }
     .flow-card.is-done { opacity: .5; }
     .flow-card.is-done .card-illustration { filter: grayscale(.25); }
+    .flow-state-label { position: absolute; top: 8px; left: 9px; padding: 3px 8px; border-radius: 999px; background: var(--surface); color: var(--green-deep); font-size: 14px; font-weight: 900; line-height: 1; }
+    .flow-card.is-next .flow-state-label { color: #467054; }
     .card-illustration { width: 142px; max-width: 100%; height: auto; aspect-ratio: 1; color: var(--illustration, var(--green-deep)); }
     .flow-card strong, .choice-card strong, .mini-choice strong { font-size: 22px; line-height: 1.3; letter-spacing: .04em; word-break: keep-all; }
     .flow-card small { color: var(--muted); font-size: 16px; margin-top: 3px; }
@@ -102,7 +106,7 @@
     .palette-button span { font-size: 19px; font-weight: 900; line-height: 1.25; word-break: keep-all; }
     .now-card { margin-top: 20px; padding: 19px 24px; min-height: 250px; border-radius: 24px; background: #fff5cf; display: flex; align-items: center; gap: 24px; border: 1px solid #f0dfa4; }
     .now-card .now-illustration { width: 240px; height: 240px; color: #bd832f; flex: none; }
-    .now-card small { color: #92734b; font-size: 18px; font-weight: 800; }
+    .now-card small { color: #7d5f32; font-size: 18px; font-weight: 800; }
     .now-card p { margin: 6px 0 0; font-size: 25px; line-height: 1.35; font-weight: 900; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
     .timer-wrap { display: grid; grid-template-columns: minmax(300px, .8fr) minmax(360px, 1.2fr); gap: 38px; align-items: center; padding: 8px 0 15px; }
@@ -171,7 +175,7 @@
     .mood-button[aria-pressed="true"] .mood-selected-mark { display: grid; }
     .calm-panel { min-height: 430px; background: #fff8df; border: 1px solid #f0e0af; border-radius: 27px; padding: 25px; }
     .calm-panel h3 { margin: 0; font-size: 25px; }
-    .calm-panel > p { color: #92734b; font-size: 18px; line-height: 1.65; }
+    .calm-panel > p { color: #7d5f32; font-size: 18px; line-height: 1.65; }
     .calm-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 17px; }
     .calm-button { min-height: 100px; border: 2px solid #ecdca9; border-radius: 17px; background: rgba(255,253,249,.65); display: flex; align-items: center; gap: 8px; padding: 10px; text-align: left; }
     .calm-button:hover { background: #fffdf9; border-color: #d7bb67; }
@@ -190,7 +194,8 @@
     .quick-button.rest { background: #fff0c9; color: #886735; }
     .quick-button.help { background: #e2f1e5; color: var(--green-deep); }
     .quick-button.no { background: #ffe5df; color: #9a5547; }
-    .quick-button.toilet { background: #e5f3f8; color: #4a7888; }
+    .quick-button.toilet { background: #e5f3f8; color: #3a6574; }
+    .quick-button span { white-space: nowrap; word-break: keep-all; }
     .toast { position: fixed; z-index: 20; left: 50%; bottom: 124px; transform: translate(-50%, 30px); opacity: 0; pointer-events: none; background: var(--ink); color: #fff; padding: 15px 22px; border-radius: 999px; font-size: 18px; box-shadow: var(--shadow); transition: opacity .22s ease, transform .22s ease; white-space: nowrap; }
     .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
     .view-enter { animation: view-in .28s ease both; }
@@ -201,7 +206,7 @@
       .brand { gap: 9px; }
       .brand-mark { width: 34px; height: 34px; }
       .brand h1 { font-size: 25px; }
-      .brand p { margin-top: 2px; font-size: 13px; }
+      .brand p { margin-top: 2px; font-size: 14px; }
       .header-actions { gap: 6px; }
       .header-actions .pill-button { min-height: 36px; padding: 6px 12px; font-size: 14px; }
       .header-actions .pill-icon { width: 20px; height: 20px; }
@@ -286,6 +291,7 @@
       .toast.is-visible { transform: translateY(0); }
     }
     @media (max-width: 980px) {
+      body { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
       .flow-layout, .choice-layout, .feelings-layout, .timer-wrap { grid-template-columns: 1fr; }
       .timer-ring { width: min(370px, 72vw); }
       .view-panel { border-radius: 27px; }
@@ -294,12 +300,12 @@
       .two-col { grid-template-columns: 1fr; }
     }
     @media (max-width: 600px) {
-      body { padding-bottom: 122px; }
+      body { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
       .app-header { padding: 14px 14px 9px; gap: 10px; }
-      .brand { gap: 8px; }
+      .brand { gap: 6px; min-width: 0; }
       .brand-mark { width: 39px; height: 39px; }
       .brand h1 { font-size: 21px; }
-      .brand p { font-size: 11px; }
+      .brand p { font-size: 14px; letter-spacing: 0; white-space: nowrap; }
       .header-actions { gap: 5px; }
       .header-actions .pill-button span { display: none; }
       .header-actions .pill-button { min-height: 46px; padding: 8px 10px; }
@@ -351,7 +357,7 @@
       .calm-button span { font-size: 16px; }
       .quick-rail { min-height: 112px; gap: 5px; padding: 22px 7px 8px; }
       .quick-rail-label { top: 3px; left: 9px; font-size: 16px; }
-      .quick-button { min-height: 76px; border-radius: 16px; flex-direction: column; gap: 2px; font-size: 16px; }
+      .quick-button { min-width: 72px; min-height: 80px; border-radius: 16px; flex-direction: column; gap: 2px; font-size: 16px; }
       .quick-button .icon { width: 31px; height: 31px; }
       .toast { bottom: 124px; font-size: 16px; max-width: calc(100vw - 30px); overflow: hidden; text-overflow: ellipsis; }
     }
@@ -484,8 +490,9 @@
       function renderFlowPalette() { $('#flow-palette').innerHTML = FLOW_CARDS.map(card => `<button class="palette-button" type="button" data-add-flow="${card.id}" aria-label="${card.label}を予定に追加">${icon(card.icon)}<span>${card.short || card.label}</span></button>`).join(''); }
       function renderFlow() {
         const list = $('#flow-list');
-        list.innerHTML = state.flow.map((item, index) => { const card = cardById(item.id); return `<li class="flow-item"><button class="flow-card ${item.done ? 'is-done' : ''} ${index === state.current && !item.done ? 'is-current' : ''}" style="--card-bg:${card.bg};--illustration:${card.color}" type="button" data-flow-index="${index}" aria-label="${card.label}${item.done ? '、おわった' : ''}">${cardMarkup(card)}<span class="done-mark">${icon('check')}</span></button><div class="flow-tools"><button class="icon-button" type="button" data-move="up" data-index="${index}" aria-label="${card.label}を前へ">${icon('arrow')}</button><button class="icon-button" type="button" data-move="down" data-index="${index}" aria-label="${card.label}を後ろへ">${icon('arrow')}</button></div></li>`; }).join('');
         const activeIndex = state.flow.findIndex(item => !item.done);
+        const nextIndex = activeIndex >= 0 ? activeIndex + 1 : -1;
+        list.innerHTML = state.flow.map((item, index) => { const card = cardById(item.id); const isCurrent = index === activeIndex && !item.done; const isNext = index === nextIndex && !item.done; return `<li class="flow-item"><button class="flow-card ${item.done ? 'is-done' : ''} ${isCurrent ? 'is-current' : ''} ${isNext ? 'is-next' : ''}" style="--card-bg:${card.bg};--illustration:${card.color}" type="button" data-flow-index="${index}" aria-label="${card.label}${item.done ? '、おわった' : isCurrent ? '、いま' : isNext ? '、つぎ' : ''}">${cardMarkup(card)}${isCurrent ? '<span class="flow-state-label">いま</span>' : isNext ? '<span class="flow-state-label">つぎ</span>' : ''}<span class="done-mark">${icon('check')}</span></button><div class="flow-tools"><button class="icon-button" type="button" data-move="up" data-index="${index}" aria-label="${card.label}を前へ">${icon('arrow')}</button><button class="icon-button" type="button" data-move="down" data-index="${index}" aria-label="${card.label}を後ろへ">${icon('arrow')}</button></div></li>`; }).join('');
         const progressIndex = activeIndex < 0 ? state.flow.length : activeIndex;
         $('#flow-progress-count').textContent = state.flow.length ? `${Math.min(progressIndex + 1, state.flow.length)}/${state.flow.length}` : '0/0';
         const next = activeIndex >= 0 ? state.flow[activeIndex + 1] : null;
