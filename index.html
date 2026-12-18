@@ -73,6 +73,8 @@
     .flow-board { min-width: 0; min-height: 470px; border-radius: 28px; background: linear-gradient(135deg, #eef7ec, #f8f5e8); border: 1px solid #dceadd; padding: 20px; display: flex; flex-direction: column; }
     .board-label { display: flex; justify-content: space-between; align-items: center; padding: 3px 5px 17px; color: var(--green-deep); font-size: 19px; font-weight: 900; }
     .board-label span:last-child { color: var(--muted); font-weight: 700; }
+    .flow-progress { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 10px 13px; border-radius: 16px; background: rgba(255,253,249,.78); border: 1px solid #dceadd; color: var(--green-deep); font-size: 18px; font-weight: 900; }
+    .flow-progress span:last-child { color: var(--ink); font-size: 17px; }
     .flow-list { list-style: none; min-width: 0; padding: 0 0 10px; margin: 0; display: flex; gap: 14px; overflow-x: auto; align-items: flex-start; scrollbar-color: #b6d7bd transparent; }
     .flow-list:empty::after { content: "下のカードをえらぶと、ここにならびます"; color: var(--muted); font-size: 20px; min-height: 230px; display: grid; place-items: center; min-width: 100%; text-align: center; }
     .flow-item { min-width: 180px; max-width: 195px; flex: 1 0 180px; position: relative; }
@@ -112,8 +114,10 @@
     .timer-controls { display: flex; flex-direction: column; gap: 18px; }
     .choice-label { color: var(--muted); font-size: 18px; font-weight: 800; margin: 0 0 9px; }
     .minute-options { display: flex; flex-wrap: wrap; gap: 10px; }
-    .minute-button { min-width: 74px; min-height: 60px; border: 2px solid var(--line); border-radius: 16px; background: #fffdf9; font-size: 20px; font-weight: 900; }
+    .minute-button { min-width: 74px; min-height: 60px; border: 2px solid var(--line); border-radius: 16px; background: #fffdf9; font-size: 20px; font-weight: 900; position: relative; }
     .minute-button[aria-pressed="true"] { background: var(--green-soft); border-color: var(--green); color: var(--green-deep); }
+    .option-check { display: inline-block; margin-left: 4px; font-size: 17px; font-weight: 900; }
+    .minute-button:not([aria-pressed="true"]) .option-check { visibility: hidden; }
     .custom-time { display: flex; gap: 9px; align-items: center; font-size: 20px; }
     .custom-time input { width: 96px; min-height: 54px; border: 2px solid var(--line); border-radius: 14px; background: #fffdf9; padding: 9px 10px; text-align: center; font-size: 20px; }
     .primary-button, .secondary-button { min-height: 60px; border-radius: 17px; padding: 10px 20px; border: 2px solid transparent; font-size: 20px; font-weight: 900; letter-spacing: .04em; }
@@ -127,7 +131,9 @@
     .switch::after { content: ""; display: block; width: 26px; height: 26px; border-radius: 50%; background: white; box-shadow: 0 2px 5px rgba(0,0,0,.12); transition: transform .2s ease; }
     .switch.is-on { background: var(--green); }
     .switch.is-on::after { transform: translateX(24px); }
-    .test-tools { margin-top: 10px; color: var(--muted); font-size: 15px; border-top: 1px dashed var(--line); padding-top: 11px; }
+    .test-tools { display: none; margin-top: 10px; color: var(--muted); font-size: 16px; border-top: 1px dashed var(--line); padding-top: 11px; }
+    .test-tools[hidden] { display: none; }
+    .test-tools:not([hidden]) { display: block; }
     .test-tools button { border: 0; background: transparent; color: var(--green-deep); text-decoration: underline; padding: 4px; font-weight: 800; }
     .first-then { display: grid; grid-template-columns: 1fr 90px 1fr; gap: 20px; align-items: center; max-width: 980px; margin: 14px auto 30px; }
     .then-arrow { color: var(--green-deep); text-align: center; }
@@ -157,9 +163,12 @@
     .mood-scale { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; }
     .mood-button { min-height: 220px; border: 3px solid transparent; border-radius: 22px; padding: 12px 5px; background: var(--mood-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
     .mood-button:hover { transform: translateY(-3px); }
-    .mood-button[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 5px rgba(37,60,55,.1); }
+    .mood-button[aria-pressed="true"] { border: 5px solid var(--ink); background: var(--green-soft); box-shadow: 0 0 0 5px rgba(37,60,55,.1); }
     .mood-button .icon { width: 105px; height: 105px; color: var(--mood-color); }
     .mood-button span { font-size: 19px; font-weight: 900; line-height: 1.3; text-align: center; word-break: keep-all; }
+    .mood-selected-mark { display: none; position: absolute; top: 9px; right: 9px; width: 30px; height: 30px; border-radius: 50%; place-items: center; background: var(--ink); color: #fff; font-size: 20px; line-height: 1; }
+    .mood-button { position: relative; }
+    .mood-button[aria-pressed="true"] .mood-selected-mark { display: grid; }
     .calm-panel { min-height: 430px; background: #fff8df; border: 1px solid #f0e0af; border-radius: 27px; padding: 25px; }
     .calm-panel h3 { margin: 0; font-size: 25px; }
     .calm-panel > p { color: #92734b; font-size: 18px; line-height: 1.65; }
@@ -174,7 +183,7 @@
     .reduced-motion .breath-orb, .reduced-motion * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     @keyframes breathe { 0%,100% { transform: scale(.65); opacity: .65; } 50% { transform: scale(1); opacity: 1; } }
     .quick-rail { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; min-height: 104px; padding: 10px max(16px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-bottom)); display: flex; gap: 10px; align-items: stretch; justify-content: center; background: rgba(255,253,249,.96); border-top: 1px solid #dce8df; box-shadow: 0 -8px 24px rgba(55,73,56,.09); }
-    .quick-rail-label { position: absolute; left: 18px; top: 8px; color: var(--muted); font-size: 15px; font-weight: 800; }
+    .quick-rail-label { position: absolute; left: 18px; top: 8px; color: var(--muted); font-size: 16px; font-weight: 800; }
     .quick-button { flex: 1 1 160px; max-width: 220px; min-height: 76px; border: 2px solid rgba(255,255,255,.8); border-radius: 20px; box-shadow: 0 5px 12px rgba(55,73,56,.1); display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 9px; font-size: 20px; font-weight: 900; transition: transform .18s ease; }
     .quick-button:hover { transform: translateY(-3px); }
     .quick-button .icon { width: 38px; height: 38px; }
@@ -204,18 +213,21 @@
       .view-top { padding: 2px 28px 2px; gap: 10px; }
       .eyebrow { font-size: 14px; margin-bottom: 2px; }
       .view-top h2 { font-size: 32px; line-height: 1.05; }
-      .view-top p { max-width: none; margin-top: 3px; font-size: 15px; line-height: 1.25; white-space: nowrap; }
+      .view-top p { max-width: none; margin-top: 3px; font-size: 16px; line-height: 1.35; white-space: nowrap; }
       .content-pad { padding: 0 28px 14px; }
-      .helper-note { gap: 6px; margin: 2px 0 3px; font-size: 15px; line-height: 1.2; white-space: nowrap; }
+      .helper-note { gap: 6px; margin: 2px 0 3px; font-size: 16px; line-height: 1.35; white-space: nowrap; }
       .helper-note .icon { width: 20px; height: 20px; }
       .flow-layout { gap: 16px; }
-      .flow-board { min-height: 0; padding: 10px; border-radius: 22px; }
+      .flow-board { min-height: 0; padding: 10px; border-radius: 22px; position: relative; }
       .board-label { padding: 0 3px 5px; font-size: 16px; }
+      .flow-progress { position: absolute; top: 10px; right: 12px; height: 22px; margin: 0; padding: 0; border: 0; background: transparent; justify-content: flex-end; gap: 10px; font-size: 16px; z-index: 1; }
+      .flow-progress span:last-child { font-size: 16px; }
+      .board-label span:last-child { visibility: hidden; }
       .flow-list { gap: 10px; padding-bottom: 0; }
       .flow-item { min-width: 170px; max-width: 180px; flex-basis: 170px; }
       .flow-card { height: 176px; min-height: 176px; aspect-ratio: auto; padding: 4px 6px; border-radius: 18px; }
       .card-illustration { width: 140px; }
-      .flow-card strong, .choice-card strong, .mini-choice strong { font-size: 18px; line-height: 1.2; }
+      .flow-card strong, .choice-card strong, .mini-choice strong { font-size: 20px; line-height: 1.2; }
       .flow-tools { gap: 4px; padding: 2px 1px 0; }
       .flow-tools .icon-button { min-height: 30px; }
       .now-card { height: 250px; min-height: 250px; margin-top: 4px; padding: 4px 8px; gap: 12px; }
@@ -235,7 +247,7 @@
       .minute-button { min-width: 62px; min-height: 48px; font-size: 17px; }
       .custom-time { gap: 6px; font-size: 17px; }
       .custom-time input { width: 76px; min-height: 44px; padding: 6px; font-size: 17px; }
-      .primary-button, .secondary-button { min-height: 48px; padding: 7px 15px; font-size: 17px; }
+      .primary-button, .secondary-button { min-height: 56px; padding: 7px 15px; font-size: 18px; }
       .toggle-row { font-size: 16px; }
       .test-tools { margin-top: 3px; padding-top: 6px; }
       .first-then { gap: 12px; margin: 6px auto 10px; }
@@ -266,10 +278,10 @@
       .calm-list { gap: 7px; margin-top: 9px; }
       .calm-button { min-height: 74px; padding: 7px; }
       .calm-button .icon { width: 40px; height: 40px; }
-      .calm-button span { font-size: 15px; }
+      .calm-button span { font-size: 16px; }
       .quick-rail { min-height: 104px; padding: 26px max(16px, env(safe-area-inset-left)) 5px; }
-      .quick-rail-label { left: 18px; top: 4px; font-size: 14px; }
-      .quick-button { min-height: 72px; }
+      .quick-rail-label { left: 18px; top: 4px; font-size: 16px; }
+      .quick-button { min-height: 72px; font-size: 16px; }
       .toast { left: auto; right: 24px; bottom: 114px; transform: translateY(30px); padding: 9px 15px; font-size: 16px; }
       .toast.is-visible { transform: translateY(0); }
     }
@@ -334,12 +346,12 @@
       .mood-scale { gap: 4px; }
       .mood-button { min-height: 160px; }
       .mood-button .icon { width: 62px; height: 62px; }
-      .mood-button span { font-size: 15px; }
+      .mood-button span { font-size: 16px; }
       .calm-panel { padding: 18px; }
-      .calm-button span { font-size: 15px; }
+      .calm-button span { font-size: 16px; }
       .quick-rail { min-height: 112px; gap: 5px; padding: 22px 7px 8px; }
-      .quick-rail-label { top: 3px; left: 9px; font-size: 13px; }
-      .quick-button { min-height: 76px; border-radius: 16px; flex-direction: column; gap: 2px; font-size: 14px; }
+      .quick-rail-label { top: 3px; left: 9px; font-size: 16px; }
+      .quick-button { min-height: 76px; border-radius: 16px; flex-direction: column; gap: 2px; font-size: 16px; }
       .quick-button .icon { width: 31px; height: 31px; }
       .toast { bottom: 124px; font-size: 16px; max-width: calc(100vw - 30px); overflow: hidden; text-overflow: ellipsis; }
     }
@@ -403,12 +415,12 @@
 
     <section class="view-panel" id="view-flow" role="tabpanel" aria-labelledby="tab-flow" data-panel="flow">
       <div class="view-top"><div><p class="eyebrow">今日の予定</p><h2>きょうの ながれ</h2><p>カードをえらんで、じゅんばんをつくります。おわったらカードをタップします。</p></div></div>
-      <div class="content-pad"><p class="helper-note"><svg class="icon"><use href="#i-info"></use></svg>いまのカードは少し大きく表示されます。カードをタップすると「おわった」になります。</p><div class="flow-layout"><div class="flow-board"><div class="board-label"><span>きょうの よてい</span><span id="flow-count">0 まい</span></div><ol class="flow-list" id="flow-list" aria-label="きょうの予定"></ol><div class="now-card" id="now-card"><svg class="now-illustration"><use href="#i-sun"></use></svg><div><small>いま すること</small><p id="now-text">下からカードをえらんでみよう</p></div></div></div><aside class="panel-card"><h3>カードを たす</h3><div class="palette" id="flow-palette"></div></aside></div></div>
+      <div class="content-pad"><p class="helper-note"><svg class="icon"><use href="#i-info"></use></svg>いまのカードは少し大きく表示されます。カードをタップすると「おわった」になります。</p><div class="flow-layout"><div class="flow-board"><div class="board-label"><span>きょうの よてい</span><span id="flow-count">0 まい</span></div><div class="flow-progress" aria-live="polite"><span id="flow-progress-count">0/0</span><span id="flow-next">つぎ：カードをえらぶ</span></div><ol class="flow-list" id="flow-list" aria-label="きょうの予定"></ol><div class="now-card" id="now-card"><svg class="now-illustration"><use href="#i-sun"></use></svg><div><small>いま すること</small><p id="now-text">下からカードをえらんでみよう</p></div></div></div><aside class="panel-card"><h3>カードを たす</h3><div class="palette" id="flow-palette"></div></aside></div></div>
     </section>
 
     <section class="view-panel" id="view-timer" role="tabpanel" aria-labelledby="tab-timer" data-panel="timer" hidden>
       <div class="view-top"><div><p class="eyebrow">時間をみる</p><h2>タイマー</h2><p>のこり時間が、円のへり方で見えます。じぶんのペースでつかいます。</p></div></div>
-      <div class="content-pad"><div class="timer-wrap"><div class="timer-ring" id="timer-ring" style="--progress:1"><div class="timer-readout"><strong id="timer-readout">05:00</strong><span id="timer-status">じゅんび できた</span></div></div><div class="timer-controls"><div><p class="choice-label">じかんを えらぶ</p><div class="minute-options" id="minute-options"></div></div><div class="custom-time"><label for="custom-minutes">じぶんで</label><input id="custom-minutes" type="number" min="1" max="60" value="5" inputmode="numeric"><span>ふん</span><button class="secondary-button" id="set-custom" type="button">セット</button></div><div class="button-row"><button class="primary-button" id="timer-start" type="button">はじめる</button><button class="secondary-button" id="timer-reset" type="button">もどす</button></div><div class="toggle-row"><span>のこり時間を 数字でみる</span><button class="switch is-on" id="number-toggle" type="button" aria-pressed="true" aria-label="数字表示を切り替え"></button></div><div class="test-tools">動作確認用：<button id="timer-advance" type="button">30秒 すすめる</button></div></div></div></div></div>
+      <div class="content-pad"><div class="timer-wrap"><div class="timer-ring" id="timer-ring" style="--progress:1"><div class="timer-readout"><strong id="timer-readout">05:00</strong><span id="timer-status">じゅんび できた</span></div></div><div class="timer-controls"><div><p class="choice-label">じかんを えらぶ</p><div class="minute-options" id="minute-options"></div></div><div class="custom-time"><label for="custom-minutes">じぶんで</label><input id="custom-minutes" type="number" min="1" max="60" value="5" inputmode="numeric"><span>ふん</span><button class="secondary-button" id="set-custom" type="button">セット</button></div><div class="button-row"><button class="primary-button" id="timer-start" type="button">はじめる</button><button class="secondary-button" id="timer-reset" type="button">もどす</button></div><div class="toggle-row"><span>のこり時間を 数字でみる</span><button class="switch is-on" id="number-toggle" type="button" aria-pressed="true" aria-label="数字表示を切り替え"></button></div><div class="test-tools" hidden>動作確認用：<button id="timer-advance" type="button">30秒 すすめる</button></div></div></div></div></div>
     </section>
 
     <section class="view-panel" id="view-first" role="tabpanel" aria-labelledby="tab-first" data-panel="first" hidden>
@@ -473,6 +485,11 @@
       function renderFlow() {
         const list = $('#flow-list');
         list.innerHTML = state.flow.map((item, index) => { const card = cardById(item.id); return `<li class="flow-item"><button class="flow-card ${item.done ? 'is-done' : ''} ${index === state.current && !item.done ? 'is-current' : ''}" style="--card-bg:${card.bg};--illustration:${card.color}" type="button" data-flow-index="${index}" aria-label="${card.label}${item.done ? '、おわった' : ''}">${cardMarkup(card)}<span class="done-mark">${icon('check')}</span></button><div class="flow-tools"><button class="icon-button" type="button" data-move="up" data-index="${index}" aria-label="${card.label}を前へ">${icon('arrow')}</button><button class="icon-button" type="button" data-move="down" data-index="${index}" aria-label="${card.label}を後ろへ">${icon('arrow')}</button></div></li>`; }).join('');
+        const activeIndex = state.flow.findIndex(item => !item.done);
+        const progressIndex = activeIndex < 0 ? state.flow.length : activeIndex;
+        $('#flow-progress-count').textContent = state.flow.length ? `${Math.min(progressIndex + 1, state.flow.length)}/${state.flow.length}` : '0/0';
+        const next = activeIndex >= 0 ? state.flow[activeIndex + 1] : null;
+        $('#flow-next').textContent = next ? `つぎ：${cardById(next.id).label}` : state.flow.length ? 'つぎ：おわり' : 'つぎ：カードをえらぶ';
         $('#flow-count').textContent = `${state.flow.length} まい`;
         const active = state.flow.find(item => !item.done);
         $('#now-text').textContent = active ? cardById(active.id).label : (state.flow.length ? 'きょうの ながれは おわりです' : '下からカードをえらんでみよう');
@@ -482,7 +499,7 @@
         $('#first-palette').innerHTML = FLOW_CARDS.map(card => `<button class="mini-choice" type="button" data-first-card="${card.id}">${card.label}</button>`).join('');
       }
       function renderChoices() { $('#choice-grid').innerHTML = CHOICE_CARDS.map(card => `<button class="choice-card ${state.chosen === card.id ? 'is-selected' : ''}" type="button" data-choice="${card.id}" style="--choice-bg:${card.bg};--choice-color:${card.color}" aria-pressed="${state.chosen === card.id}">${icon(card.icon)}<strong>${card.label}</strong><span class="select-mark">えらんだね</span></button>`).join(''); $('#choice-message').textContent = state.chosen ? `${cardById(state.chosen).label} に する？` : 'どれに する？'; }
-      function renderMoods() { $('#mood-scale').innerHTML = MOODS.map(mood => `<button class="mood-button" type="button" data-mood="${mood.id}" aria-pressed="${state.mood === mood.id}" style="--mood-bg:${mood.bg};--mood-color:${mood.color}">${icon(mood.icon)}<span>${mood.label}</span></button>`).join(''); const mood = MOODS.find(item => item.id === state.mood); $('#calm-title').textContent = mood ? `${mood.label} ときの ほうほう` : 'おちつく ほうほう'; $('#calm-description').textContent = mood ? 'できそうなものを、ひとつえらびます。' : 'きもちをえらぶと、できそうなことが出てきます。'; $('#calm-list').innerHTML = mood ? mood.helps.map(id => { const [label, iconName] = CALM_METHODS[id]; return `<button class="calm-button" type="button" data-calm="${id}">${icon(iconName)}<span>${label}</span></button>`; }).join('') : ''; }
+      function renderMoods() { $('#mood-scale').innerHTML = MOODS.map(mood => `<button class="mood-button" type="button" data-mood="${mood.id}" aria-pressed="${state.mood === mood.id}" style="--mood-bg:${mood.bg};--mood-color:${mood.color}">${icon(mood.icon)}<span>${mood.label}</span><b class="mood-selected-mark" aria-hidden="true">✓</b></button>`).join(''); const mood = MOODS.find(item => item.id === state.mood); $('#calm-title').textContent = mood ? `${mood.label} ときの ほうほう` : 'おちつく ほうほう'; $('#calm-description').textContent = mood ? 'できそうなものを、ひとつえらびます。' : 'きもちをえらぶと、できそうなことが出てきます。'; $('#calm-list').innerHTML = mood ? mood.helps.map(id => { const [label, iconName] = CALM_METHODS[id]; return `<button class="calm-button" type="button" data-calm="${id}">${icon(iconName)}<span>${label}</span></button>`; }).join('') : ''; }
       function selectView(view) { state.view = view; $$('.tab').forEach(tab => { const selected = tab.dataset.view === view; tab.setAttribute('aria-selected', String(selected)); }); $$('[data-panel]').forEach(panel => { const active = panel.dataset.panel === view; panel.hidden = !active; if (active) { panel.classList.remove('view-enter'); requestAnimationFrame(() => panel.classList.add('view-enter')); } }); }
       function addFlow(id) { if (state.flow.length >= 9) { showToast('カードは 9まいまでです'); return; } state.flow.push({ id, done: false }); if (state.flow.length === 1) state.current = 0; persist(); renderFlow(); showToast(`${cardById(id).label}を たしました`); }
       function toggleFlow(index) { const item = state.flow[index]; if (!item) return; item.done = !item.done; if (item.done && state.current === index) state.current = Math.min(index + 1, Math.max(0, state.flow.length - 1)); persist(); renderFlow(); showToast(item.done ? `${cardById(item.id).label}が おわったね` : `${cardById(item.id).label}を もどしました`); }
@@ -495,7 +512,7 @@
       function startTimer() { if (state.timer.remaining <= 0) state.timer.remaining = state.timer.total; state.timer.running = !state.timer.running; if (state.timer.running) state.timer.interval = setInterval(() => { state.timer.remaining -= 1; if (state.timer.remaining <= 0) { state.timer.remaining = 0; finishTimer(); } else updateTimer(); }, 1000); else clearInterval(state.timer.interval); updateTimer(); }
       function setTimer(minutes) { stopTimer(); state.timer.total = Math.max(1, minutes) * 60; state.timer.remaining = state.timer.total; $$('#minute-options .minute-button').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.minutes) === minutes))); $('#custom-minutes').value = minutes; updateTimer(); }
       function playBell() { if (!state.sound) return; try { const AudioContextClass = window.AudioContext || window.webkitAudioContext; if (!AudioContextClass) return; const context = new AudioContextClass(); const oscillator = context.createOscillator(); const gain = context.createGain(); oscillator.frequency.value = 520; oscillator.type = 'sine'; gain.gain.setValueAtTime(.0001, context.currentTime); gain.gain.exponentialRampToValueAtTime(.08, context.currentTime + .02); gain.gain.exponentialRampToValueAtTime(.0001, context.currentTime + .28); oscillator.connect(gain).connect(context.destination); oscillator.start(); oscillator.stop(context.currentTime + .3); oscillator.addEventListener('ended', () => context.close(), { once: true }); } catch (_) {} }
-      function renderMinuteOptions() { $('#minute-options').innerHTML = [1,3,5,10,15].map(minutes => `<button class="minute-button" type="button" data-minutes="${minutes}" aria-pressed="${minutes === 5}">${minutes}分</button>`).join(''); }
+      function renderMinuteOptions() { $('#minute-options').innerHTML = [1,3,5,10,15].map(minutes => `<button class="minute-button" type="button" data-minutes="${minutes}" aria-pressed="${minutes === 5}">${minutes}分<span class="option-check" aria-hidden="true">✓</span></button>`).join(''); }
 
       $('#flow-palette').addEventListener('click', event => { const button = event.target.closest('[data-add-flow]'); if (button) addFlow(button.dataset.addFlow); });
       $('#flow-list').addEventListener('click', event => { const move = event.target.closest('[data-move]'); const card = event.target.closest('[data-flow-index]'); if (move) moveFlow(Number(move.dataset.index), move.dataset.move === 'up' ? -1 : 1); else if (card) toggleFlow(Number(card.dataset.flowIndex)); });
@@ -507,6 +524,7 @@
       $('#timer-start').addEventListener('click', startTimer); $('#timer-reset').addEventListener('click', () => setTimer(Number($('#custom-minutes').value) || 5)); $('#set-custom').addEventListener('click', () => setTimer(Math.min(60, Math.max(1, Number($('#custom-minutes').value) || 5)))); $('#minute-options').addEventListener('click', event => { const button = event.target.closest('[data-minutes]'); if (button) setTimer(Number(button.dataset.minutes)); }); $('#number-toggle').addEventListener('click', () => { state.timer.number = !state.timer.number; updateTimer(); }); $('#timer-advance').addEventListener('click', () => { if (state.timer.remaining <= 0) return; state.timer.remaining = Math.max(0, state.timer.remaining - 30); if (!state.timer.remaining) finishTimer(); else updateTimer(); showToast(state.timer.remaining ? '30秒 すすめました' : 'じかんが おわりました'); });
       $('#sound-toggle').addEventListener('click', () => { state.sound = !state.sound; updateSettingsButtons(); showToast(state.sound ? 'おわりの音を つかいます' : '音は おやすみにしました'); }); $('#motion-toggle').addEventListener('click', () => { state.reducedMotion = !state.reducedMotion; persist(); updateSettingsButtons(); });
       $$('.quick-button').forEach(button => button.addEventListener('click', () => showToast(`${button.dataset.quick} を おしえました`)));
+      if (new URLSearchParams(window.location.search).get('test') === '1') $('#timer-advance').closest('.test-tools').hidden = false;
       renderFlowPalette(); renderFlow(); renderFirst(); renderChoices(); renderMoods(); renderMinuteOptions(); updateSettingsButtons(); updateTimer();
     })();
   </script>
