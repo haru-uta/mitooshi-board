@@ -81,7 +81,9 @@ try {
     const railOverlap = rail ? buttonRects.some(r => r.left < rail.right && r.right > rail.left && r.top < rail.top && r.bottom > rail.top) : false;
     return { overflow: document.documentElement.scrollWidth > innerWidth + 1 || document.body.scrollWidth > innerWidth + 1, railOverlap, buttons, tabRects, width: innerWidth, height: innerHeight };
   })()`);
-  const checkLayout = async (label, size) => { await setViewport(size); const layout = await layoutSnapshot(); check(`${label}：横はみ出しなし`, !layout.overflow); check(`${label}：下端帯の重なりなし`, !layout.railOverlap, layout.railOverlap ? '本文と帯が重なっています' : ''); return layout; };
+  // iPad は開いた時点で帯と重ならないこと。スマホは1画面に収まらないので、いちばん下までスクロールしたとき、最後のボタンが帯より上に出ること（2026-12-19 変更）
+  const scrollEndClear = () => client.evaluate(`(async () => { window.scrollTo(0, document.documentElement.scrollHeight); await new Promise(r => setTimeout(r, 200)); const rail = document.querySelector('.quick-rail')?.getBoundingClientRect(); const els = [...document.querySelectorAll('.view-panel:not([hidden]) button, .view-panel:not([hidden]) input')].map(el => el.getBoundingClientRect()).filter(r => r.width && r.height); const lastBottom = Math.max(...els.map(r => r.bottom)); window.scrollTo(0, 0); return !rail || lastBottom <= rail.top + 1; })()`, true);
+  const checkLayout = async (label, size) => { await setViewport(size); const layout = await layoutSnapshot(); check(`${label}：横はみ出しなし`, !layout.overflow); if (size[0] < 760 || size[1] < 500) { const clear = await scrollEndClear(); check(`${label}：下までスクロールすると最後のボタンが帯より上に出る`, clear, clear ? '' : '最後のボタンが帯に隠れたままです'); } else check(`${label}：下端帯の重なりなし`, !layout.railOverlap, layout.railOverlap ? '本文と帯が重なっています' : ''); return layout; };
 
   for (const [key, size] of Object.entries({ ipad: dimensions.ipad, ipadPortrait: dimensions.ipadPortrait, phoneLandscape: dimensions.phoneLandscape, phone: dimensions.phone })) {
     await checkLayout(key, size);
