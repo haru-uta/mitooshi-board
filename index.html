@@ -44,6 +44,17 @@
     .icon { width: 1.35em; height: 1.35em; flex: none; }
     .app-header { max-width: 1360px; margin: 0 auto; padding: 20px clamp(18px, 4vw, 52px) 12px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
     .brand { display: flex; align-items: center; gap: 13px; }
+    .header-start { display: flex; align-items: center; gap: 16px; min-width: 0; }
+    .to-iriguchi { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 800; line-height: 1.2; white-space: nowrap; text-decoration: none; }
+    .to-iriguchi:hover { border-color: var(--green); background: var(--green-soft); color: var(--green-deep); }
+    .to-iriguchi:focus-visible { outline: 4px solid rgba(40,108,80,.28); outline-offset: 3px; }
+    @media (max-width: 980px) {
+      /* 幅がたりない画面では、入口へもどるを1段目に置き、名前と設定ボタンは2段目にそのまま並べる */
+      .app-header { display: grid; grid-template-columns: auto auto; justify-content: space-between; row-gap: 6px; }
+      .header-start { display: contents; }
+      .to-iriguchi { grid-column: 1 / -1; justify-self: start; }
+    }
+    @media print { .to-iriguchi { display: none !important; } }
     .brand-mark { width: 49px; height: 49px; flex: none; color: var(--green-deep); }
     .brand h1 { margin: 0; font-size: clamp(24px, 2.5vw, 32px); letter-spacing: .08em; font-weight: 900; }
     .brand p { margin: 5px 0 0; color: var(--muted); font-size: 15px; letter-spacing: .06em; }
@@ -460,7 +471,7 @@
   </svg>
 
   <header class="app-header">
-    <div class="brand"><svg class="brand-mark"><use href="#i-leaf"></use></svg><div><h1>みとおしボード</h1><p>きょうの時間を、目でみえる形に</p></div></div>
+    <div class="header-start"><a class="to-iriguchi" href="https://haruuta-iriguchi-d4c69g5w.web.app/" target="_top">← 入口へもどる</a><div class="brand"><svg class="brand-mark"><use href="#i-leaf"></use></svg><div><h1>みとおしボード</h1><p>きょうの時間を、目でみえる形に</p></div></div></div>
     <div class="header-actions">
       <button class="pill-button" id="sound-toggle" type="button" aria-pressed="false" title="音の設定"><svg class="pill-icon"><use href="#i-volume"></use></svg><span>音は おやすみ</span></button>
       <button class="pill-button" id="motion-toggle" type="button" aria-pressed="false" title="動きをへらす設定"><svg class="pill-icon"><use href="#i-moon"></use></svg><span>動きを へらす</span></button>
