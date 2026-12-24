@@ -428,6 +428,20 @@
       .storage-note, .clear-confirm { font-size: 13px; }
       .toast { left: 50%; right: auto; bottom: calc(112px + env(safe-area-inset-bottom)); width: 100%; max-width: none; padding: 7px 12px; border-radius: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; text-align: center; }
     }
+    /* 2026-12-24 代表A: スマホの幅では見出し「みとおしボード」が音などのボタンの下に隠れていた。
+       1段目に「入口へもどる」とボタン、2段目に見出しを幅いっぱいで置く（段の数は今までと同じ）。 */
+    @media (max-width: 420px) {
+      .app-header { grid-template-columns: auto auto; grid-template-areas: "back acts" "brand brand"; align-items: center; }
+      .to-iriguchi { grid-area: back; justify-self: start; }
+      .header-actions { grid-area: acts; justify-self: end; }
+      .brand { grid-area: brand; }
+    }
+    @media (max-width: 359px) {
+      .app-header { padding-left: 10px; padding-right: 10px; }
+      .to-iriguchi { padding: 0 .7rem; font-size: 15px; }
+      .header-actions { gap: 4px; }
+      .header-actions .pill-button { min-width: 36px; padding: 6px 7px; justify-content: center; }
+    }
   </style>
 </head>
 <body>
